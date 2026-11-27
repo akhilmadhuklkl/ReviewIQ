@@ -16,3 +16,10 @@ async def exchange_code(code: str) -> dict:
         response.raise_for_status()
         return response.json()
 
+
+async def get_current_user(access_token: str) -> dict:
+    async with httpx.AsyncClient(timeout=30) as client:
+        response = await client.get("https://api.github.com/user", headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {access_token}"})
+        response.raise_for_status()
+        return response.json()
+
