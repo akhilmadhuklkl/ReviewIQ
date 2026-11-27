@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi import Cookie, Response
 from fastapi.responses import RedirectResponse
 
+from .config import settings
 from .integrations.github import authorization_url, exchange_code, get_current_user
 
 router = APIRouter(prefix="/auth/github", tags=["authentication"])
@@ -14,8 +15,7 @@ GITHUB_TOKEN_COOKIE = "reviewiq_github_token"
 
 
 def sign_state(value: str) -> str:
-    secret = b"reviewiq-development-state-secret"
-    signature = hmac.new(secret, value.encode(), hashlib.sha256).hexdigest()
+    signature = hmac.new(settings.app_secret_key.encode(), value.encode(), hashlib.sha256).hexdigest()
     return f"{value}.{signature}"
 
 
@@ -23,7 +23,7 @@ def verify_state(value: str | None) -> bool:
     if not value or "." not in value:
         return False
     raw, signature = value.rsplit(".", 1)
-    expected = hmac.new(b"reviewiq-development-state-secret", raw.encode(), hashlib.sha256).hexdigest()
+    expected = hmac.new(settings.app_secret_key.encode(), raw.encode(), hashlib.sha256).hexdigest()
     return hmac.compare_digest(signature, expected)
 
 
