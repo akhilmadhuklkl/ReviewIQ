@@ -7,4 +7,11 @@ h1 { font-size: 42px; margin: 12px 0; }
 .card { background: white; margin-top: 24px; padding: 28px; border-radius: 12px; box-shadow: 0 8px 24px rgba(23,54,93,.08); }
 button { background: #17365d; color: white; border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; }
 .status { font-weight: bold; color: #27632a; }
+label { display: block; font-weight: bold; margin: 16px 0; }
+input, textarea { box-sizing: border-box; display: block; width: 100%; margin-top: 8px; border: 1px solid #d9e2f3; border-radius: 6px; padding: 10px; font: inherit; }
+.section-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
+.status-pill, .severity { display: inline-block; border-radius: 999px; padding: 4px 9px; background: #edf2f7; font-size: 12px; }
+.status-pill.active { background: #fff2cc; color: #7f6000; }
+.risk { text-align: right; color: #27632a; }.risk strong { display: block; font-size: 28px; }.risk.high { color: #9c0006; }
+.finding { border-top: 1px solid #e5e7eb; padding: 16px 0; }.finding > div { display: flex; justify-content: space-between; }.severity { background: #fce4d6; color: #9c0006; text-transform: uppercase; }.finding small { color: #687386; }.error { color: #9c0006; font-weight: bold; }
 
