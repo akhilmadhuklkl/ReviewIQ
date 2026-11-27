@@ -28,7 +28,7 @@ npm install
 npm start
 ```
 
-The dashboard opens at `http://localhost:4200` and checks the backend health endpoint.
+The dashboard opens at `http://localhost:5173` and checks the backend health endpoint.
 
 ## Secrets
 

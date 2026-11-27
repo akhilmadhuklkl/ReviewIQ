@@ -1,7 +1,7 @@
 # ReviewIQ — Technical Design Document
 
 ## Stack
-Angular and TypeScript; Python and FastAPI; LangGraph; Pydantic; PostgreSQL; Redis/Celery; GitHub App; Docker; GitHub Actions.
+React and TypeScript; Python and FastAPI; LangGraph; Pydantic; PostgreSQL; Redis/Celery; GitHub App; Docker; GitHub Actions.
 
 ## Design patterns
 - Service layer for business operations.

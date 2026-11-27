@@ -7,7 +7,7 @@ from .webhooks import router as webhooks_router
 from .review_api import router as review_router
 
 app = FastAPI(title="ReviewIQ API", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:4200"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://localhost:4173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 app.include_router(router)
 app.include_router(auth_router)
 app.include_router(github_router)

@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
- U[Developer] --> UI[Angular Dashboard]
+ U[Developer] --> UI[React Dashboard]
  UI --> API[FastAPI API]
  GH[GitHub] --> WH[Webhook Receiver]
  WH --> Q[Redis/Celery Queue]
@@ -17,7 +17,7 @@ flowchart LR
 ```
 
 ## Main components
-- Angular frontend: dashboard and review experience.
+- React + TypeScript frontend: dashboard and review experience.
 - FastAPI backend: authentication, APIs, orchestration commands, and authorization.
 - Webhook receiver: validates GitHub events and schedules jobs.
 - Worker layer: processes reviews outside the request thread.

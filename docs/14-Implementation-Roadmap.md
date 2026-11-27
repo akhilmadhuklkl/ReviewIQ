@@ -1,7 +1,7 @@
 # ReviewIQ — Implementation Roadmap
 
 ## Phase 1: Foundation
-Repository, Docker, database, FastAPI, Angular, CI, and GitHub authentication.
+Repository, Docker, database, FastAPI, React, CI, and GitHub authentication.
 
 ## Phase 2: MVP review
 PR ingestion, diff parsing, background jobs, one review agent, structured findings, risk score, and dashboard.

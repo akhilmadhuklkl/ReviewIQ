@@ -17,7 +17,7 @@ ReviewIQ is an AI-powered GitHub Pull Request review and risk-intelligence platf
 
 ## Planned technology
 
-Angular, TypeScript, Python, FastAPI, LangGraph, Pydantic, PostgreSQL, Redis/Celery, GitHub App integration, Docker, and GitHub Actions.
+React, TypeScript, Python, FastAPI, LangGraph, Pydantic, PostgreSQL, Redis/Celery, GitHub App integration, Docker, and GitHub Actions.
 
 ## Documentation
 
