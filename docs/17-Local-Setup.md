@@ -20,6 +20,16 @@ uvicorn app.main:app --reload
 
 The health endpoint is `http://localhost:8000/health`.
 
+## Frontend
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+The dashboard opens at `http://localhost:4200` and checks the backend health endpoint.
+
 ## Secrets
 
 Copy `.env.example` to `.env`. Add credentials only to `.env`; never commit that file.

@@ -1,0 +1,10 @@
+:root { font-family: Arial, sans-serif; color: #1f2937; background: #f5f7fb; }
+body { margin: 0; }
+main { max-width: 960px; margin: 0 auto; padding: 64px 24px; }
+header { background: #17365d; color: white; padding: 40px; border-radius: 16px; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; opacity: .8; }
+h1 { font-size: 42px; margin: 12px 0; }
+.card { background: white; margin-top: 24px; padding: 28px; border-radius: 12px; box-shadow: 0 8px 24px rgba(23,54,93,.08); }
+button { background: #17365d; color: white; border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; }
+.status { font-weight: bold; color: #27632a; }
+
