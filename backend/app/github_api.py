@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Cookie, HTTPException, Query
 
 from .auth import GITHUB_TOKEN_COOKIE
-from .integrations.github import list_pull_requests, list_repositories
+from .integrations.github import get_pull_request_files, list_pull_requests, list_repositories
 
 router = APIRouter(prefix="/api/v1/github", tags=["github"])
 
@@ -22,4 +22,11 @@ async def repositories(page: int = Query(1, ge=1), per_page: int = Query(30, ge=
 async def pull_requests(owner: str, repo: str, page: int = Query(1, ge=1), per_page: int = Query(30, ge=1, le=100), token: str | None = Cookie(default=None, alias=GITHUB_TOKEN_COOKIE)) -> dict:
     items = await list_pull_requests(require_token(token), owner, repo, page, per_page)
     return {"items": [{"number": item["number"], "title": item["title"], "state": item["state"], "html_url": item["html_url"], "head_sha": item["head"]["sha"]} for item in items]}
+
+
+@router.get("/repositories/{owner}/{repo}/pull-requests/{number}/diff")
+async def pull_request_diff(owner: str, repo: str, number: int, token: str | None = Cookie(default=None, alias=GITHUB_TOKEN_COOKIE)) -> dict:
+    files = await get_pull_request_files(require_token(token), owner, repo, number)
+    patches = [f"diff --git a/{item['filename']} b/{item['filename']}\n{item.get('patch', '')}" for item in files if item.get('patch')]
+    return {"repository": f"{owner}/{repo}", "pull_request_number": number, "files": len(files), "diff": "\n\n".join(patches)}
 
