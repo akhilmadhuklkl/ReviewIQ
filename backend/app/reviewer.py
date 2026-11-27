@@ -1,0 +1,28 @@
+import json
+import re
+
+from .integrations.gemini import GeminiClient
+from .schemas import ReviewSummary
+
+
+SYSTEM_INSTRUCTION = """You are ReviewIQ, a careful code reviewer. Analyze only the supplied diff. Return valid JSON with this shape: {\"risk_score\": integer 0-100, \"risk_level\": \"Low|Medium|High|Critical\", \"summary\": string, \"findings\": [{\"category\": string, \"severity\": \"low|medium|high|critical\", \"title\": string, \"description\": string, \"file_path\": string, \"start_line\": integer or null, \"end_line\": integer or null, \"evidence\": string, \"recommendation\": string, \"confidence\": number 0-1}]}. Do not invent files, lines, or evidence. If there are no issues, return an empty findings list."""
+
+
+def build_prompt(diff: str) -> str:
+    return f"{SYSTEM_INSTRUCTION}\n\nPULL REQUEST DIFF:\n```diff\n{diff}\n```"
+
+
+def parse_model_output(text: str) -> ReviewSummary:
+    cleaned = text.strip()
+    fenced = re.search(r"```(?:json)?\s*(.*?)```", cleaned, flags=re.DOTALL | re.IGNORECASE)
+    if fenced:
+        cleaned = fenced.group(1).strip()
+    return ReviewSummary.model_validate(json.loads(cleaned))
+
+
+async def review_diff(diff: str) -> ReviewSummary:
+    if not diff.strip():
+        return ReviewSummary(risk_score=0, risk_level="Low", summary="No code changes were supplied.")
+    response = await GeminiClient().generate(build_prompt(diff))
+    return parse_model_output(response)
+
