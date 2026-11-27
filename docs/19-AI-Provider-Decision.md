@@ -2,16 +2,15 @@
 
 ## Initial choice
 
-ReviewIQ will start with an OpenAI-compatible provider adapter. The application will keep the provider and model configurable through environment variables.
+ReviewIQ will start with Google Gemini through Google AI Studio. The application will keep the provider and model configurable through environment variables.
 
 ## Why
 
-- Strong Python integration.
-- Structured output support.
-- Suitable models for code analysis.
-- Easy replacement later through the adapter boundary.
+- A documented free tier is available for development and small projects.
+- Gemini models support code-oriented analysis and structured responses.
+- The provider can be replaced later through the adapter boundary.
 
 ## Constraints
 
-The exact model and API key are intentionally not committed. Select the model after checking current pricing, context limits, privacy requirements, and evaluation results.
+The initial model is `gemini-2.5-flash`. The API key is intentionally not committed. Confirm current quotas, context limits, privacy requirements, and evaluation results before production use.
 

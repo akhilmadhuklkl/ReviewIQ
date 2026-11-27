@@ -6,9 +6,9 @@ class Settings(BaseSettings):
     app_secret_key: str = "local-only-change-me"
     database_url: str = "postgresql://reviewiq:reviewiq@localhost:5432/reviewiq"
     redis_url: str = "redis://localhost:6379/0"
-    llm_provider: str = "openai"
-    llm_model: str = "replace-with-approved-model"
-    llm_api_key: str = ""
+    llm_provider: str = "gemini"
+    llm_model: str = "gemini-2.5-flash"
+    gemini_api_key: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
