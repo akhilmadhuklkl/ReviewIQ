@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
 
 type Finding = { severity: string; title: string; description: string; file_path?: string; recommendation?: string; confidence?: number }
 type Review = { risk_score: number; risk_level?: string; summary: string; findings: Finding[] }
@@ -28,6 +28,13 @@ export default function App() {
       setRepositories(data.items); setAuthenticated(true)
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to load repositories') } finally { setLoadingGitHub(false) }
   }
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('github') === 'connected') {
+      window.history.replaceState({}, '', window.location.pathname)
+      void loadRepositories()
+    }
+  }, [])
 
   async function selectRepository(value: string) {
     setRepository(value); setPullRequests([]); setPullRequestNumber('')

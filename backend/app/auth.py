@@ -36,7 +36,7 @@ def github_login() -> RedirectResponse:
 
 
 @router.get("/callback")
-async def github_callback(response: Response, code: str | None = None, state: str | None = None, oauth_state: str | None = Cookie(default=None, alias=STATE_COOKIE)) -> dict:
+async def github_callback(response: Response, code: str | None = None, state: str | None = None, oauth_state: str | None = Cookie(default=None, alias=STATE_COOKIE)) -> RedirectResponse:
     if not code:
         raise HTTPException(status_code=400, detail="Missing GitHub authorization code")
     if not state or not oauth_state or state != oauth_state or not verify_state(state):
@@ -46,7 +46,8 @@ async def github_callback(response: Response, code: str | None = None, state: st
     if not access_token:
         raise HTTPException(status_code=502, detail="GitHub did not return an access token")
     user = await get_current_user(access_token)
-    response.delete_cookie(STATE_COOKIE)
-    response.set_cookie(GITHUB_TOKEN_COOKIE, access_token, httponly=True, samesite="lax", secure=False, max_age=3600)
-    return {"status": "authorized", "github_login": user.get("login"), "github_user_id": user.get("id"), "token_type": token.get("token_type", "bearer")}
+    redirect = RedirectResponse("http://localhost:5173/?github=connected")
+    redirect.delete_cookie(STATE_COOKIE)
+    redirect.set_cookie(GITHUB_TOKEN_COOKIE, access_token, httponly=True, samesite="lax", secure=False, max_age=3600)
+    return redirect
 
