@@ -3,12 +3,41 @@ import { FormEvent, useState } from 'react'
 type Finding = { severity: string; title: string; description: string; file_path?: string; recommendation?: string; confidence?: number }
 type Review = { risk_score: number; risk_level?: string; summary: string; findings: Finding[] }
 type StatusResponse = { status: string; result?: Review; error?: string }
+type Repository = { full_name: string; private: boolean }
+type PullRequest = { number: number; title: string; state: string }
 
 const API = 'http://localhost:8000'
 
 export default function App() {
   const [repository, setRepository] = useState(''), [pullRequestNumber, setPullRequestNumber] = useState(''), [diff, setDiff] = useState('')
   const [busy, setBusy] = useState(false), [status, setStatus] = useState('Ready'), [error, setError] = useState(''), [review, setReview] = useState<Review | null>(null)
+  const [repositories, setRepositories] = useState<Repository[]>([]), [pullRequests, setPullRequests] = useState<PullRequest[]>([])
+  const [authenticated, setAuthenticated] = useState(false), [loadingGitHub, setLoadingGitHub] = useState(false)
+
+  async function connectGitHub() {
+    window.location.href = `${API}/auth/github/login`
+  }
+
+  async function loadRepositories() {
+    setLoadingGitHub(true); setError('')
+    try {
+      const response = await fetch(`${API}/api/v1/github/repositories`, { credentials: 'include' })
+      if (response.status === 401) throw new Error('Connect GitHub before loading repositories')
+      if (!response.ok) throw new Error(`Unable to load repositories (${response.status})`)
+      const data = await response.json() as { items: Repository[] }
+      setRepositories(data.items); setAuthenticated(true)
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to load repositories') } finally { setLoadingGitHub(false) }
+  }
+
+  async function selectRepository(value: string) {
+    setRepository(value); setPullRequests([]); setPullRequestNumber('')
+    if (!value) return
+    const [owner, repo] = value.split('/')
+    const response = await fetch(`${API}/api/v1/github/repositories/${owner}/${repo}/pull-requests`, { credentials: 'include' })
+    if (!response.ok) { setError(`Unable to load pull requests (${response.status})`); return }
+    const data = await response.json() as { items: PullRequest[] }
+    setPullRequests(data.items)
+  }
 
   async function poll(taskId: string) {
     for (;;) {
@@ -33,8 +62,8 @@ export default function App() {
   }
 
   return <main className="shell">
-    <header className="hero"><div><p className="eyebrow">ReviewIQ</p><h1>AI-powered code review &amp; risk intelligence</h1><p className="subtitle">Queue a pull request diff and get an actionable review with a transparent risk score.</p></div><span className={`status ${busy ? 'status-busy' : ''}`}>{status}</span></header>
-    <section className="card"><h2>Start a review</h2><form onSubmit={submit}><div className="form-grid"><label>Repository<input required value={repository} onChange={(e) => setRepository(e.target.value)} placeholder="owner/repository" /></label><label>Pull request #<input required type="number" min="1" value={pullRequestNumber} onChange={(e) => setPullRequestNumber(e.target.value)} placeholder="42" /></label></div><label>Diff<textarea required value={diff} onChange={(e) => setDiff(e.target.value)} placeholder="Paste the unified diff to review…" rows={12} /></label><button disabled={busy} type="submit">{busy ? 'Reviewing…' : 'Run AI review'}</button></form>{error && <p className="error">{error}</p>}</section>
+    <header className="hero"><div><p className="eyebrow">ReviewIQ</p><h1>AI-powered code review &amp; risk intelligence</h1><p className="subtitle">Queue a pull request diff and get an actionable review with a transparent risk score.</p></div><div><span className={`status ${busy ? 'status-busy' : ''}`}>{status}</span><button className="header-button" onClick={connectGitHub}>Connect GitHub</button></div></header>
+    <section className="card"><div className="section-head"><div><h2>Start a review</h2><p className="muted">Connect GitHub to choose an authorized repository and open pull request.</p></div><button onClick={loadRepositories} disabled={loadingGitHub}>{loadingGitHub ? 'Loading…' : authenticated ? 'Refresh repositories' : 'Load repositories'}</button></div><form onSubmit={submit}><div className="form-grid"><label>Repository<select required value={repository} onChange={(e) => selectRepository(e.target.value)}><option value="">Select a repository</option>{repositories.map((item) => <option key={item.full_name} value={item.full_name}>{item.full_name}{item.private ? ' (private)' : ''}</option>)}</select></label><label>Pull request #{pullRequests.length > 0 ? <select required value={pullRequestNumber} onChange={(e) => setPullRequestNumber(e.target.value)}><option value="">Select a PR</option>{pullRequests.map((item) => <option key={item.number} value={item.number}>#{item.number} — {item.title}</option>)}</select> : <input required type="number" min="1" value={pullRequestNumber} onChange={(e) => setPullRequestNumber(e.target.value)} placeholder="42" />}</label></div><label>Diff<textarea required value={diff} onChange={(e) => setDiff(e.target.value)} placeholder="Paste a unified diff to review…" rows={12} /></label><button disabled={busy} type="submit">{busy ? 'Reviewing…' : 'Run AI review'}</button></form>{error && <p className="error">{error}</p>}</section>
     {review && <section className="card result"><div className="result-header"><div><p className="eyebrow">Review complete</p><h2>Risk score</h2></div><strong className={review.risk_score >= 50 ? 'risk-high' : 'risk-low'}>{review.risk_score}/100</strong></div><p className="summary">{review.summary}</p><h3>Findings ({review.findings.length})</h3>{review.findings.length === 0 ? <p className="muted">No findings reported.</p> : <div className="findings">{review.findings.map((finding, index) => <article className="finding" key={`${finding.title}-${index}`}><div className="finding-heading"><span className={`severity severity-${finding.severity.toLowerCase()}`}>{finding.severity}</span><h4>{finding.title}</h4></div><p>{finding.description}</p>{finding.file_path && <small>{finding.file_path}</small>}{finding.recommendation && <p className="recommendation">Recommendation: {finding.recommendation}</p>}</article>)}</div>}</section>}
   </main>
 }
