@@ -27,6 +27,18 @@ The complete project documentation is available in [`docs/`](docs/), including t
 
 This repository currently contains the v0.1 planning baseline. The recommended implementation path is to build the MVP first: GitHub authentication, Pull Request ingestion, one review workflow, structured findings, risk scoring, and a basic dashboard.
 
+## MVP acceptance criteria
+
+MVP 1.0 is complete when a user can authenticate with GitHub, select an authorized repository and Pull Request, start a review, and view evidence-backed findings with a risk score in the dashboard.
+
+## Local setup baseline
+
+1. Copy `.env.example` to `.env` and fill in local values.
+2. Start PostgreSQL and Redis with `docker compose up -d`.
+3. Build the backend and frontend incrementally according to the roadmap in `docs/14-Implementation-Roadmap.md`.
+
+The current repository contains planning and setup scaffolding. Application code and credentials are intentionally not included yet.
+
 ## License
 
 To be decided before the first public release.

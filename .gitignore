@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+.angular/
+.idea/
+.vscode/*.log
+coverage/
+*.local
+*.sqlite3
+
