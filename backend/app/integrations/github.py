@@ -39,3 +39,17 @@ async def list_pull_requests(access_token: str, owner: str, repo: str, page: int
         response.raise_for_status()
         return response.json()
 
+
+async def get_pull_request(access_token: str, owner: str, repo: str, number: int) -> dict:
+    async with httpx.AsyncClient(timeout=30) as client:
+        response = await client.get(f"{GITHUB_API}/repos/{owner}/{repo}/pulls/{number}", headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {access_token}"})
+        response.raise_for_status()
+        return response.json()
+
+
+async def get_pull_request_files(access_token: str, owner: str, repo: str, number: int, page: int = 1, per_page: int = 100) -> list[dict]:
+    async with httpx.AsyncClient(timeout=60) as client:
+        response = await client.get(f"{GITHUB_API}/repos/{owner}/{repo}/pulls/{number}/files", params={"page": page, "per_page": per_page}, headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {access_token}"})
+        response.raise_for_status()
+        return response.json()
+
