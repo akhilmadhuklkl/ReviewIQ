@@ -1,10 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from redis import Redis
+from sqlalchemy import text
 from .api import router
 from .auth import router as auth_router
 from .github_api import router as github_router
 from .webhooks import router as webhooks_router
 from .review_api import router as review_router
+from .config import settings
+from .db import engine
 
 app = FastAPI(title="ReviewIQ API", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://localhost:4173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
@@ -23,4 +27,22 @@ def health() -> dict[str, str]:
 @app.get("/api/v1/status")
 def status() -> dict[str, str]:
     return {"status": "ready", "phase": "project-setup"}
+
+
+@app.get("/ready")
+def readiness() -> dict[str, object]:
+    checks: dict[str, str] = {}
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        checks["database"] = "ok"
+    except Exception:
+        checks["database"] = "unavailable"
+    try:
+        Redis.from_url(settings.redis_url, socket_connect_timeout=1).ping()
+        checks["redis"] = "ok"
+    except Exception:
+        checks["redis"] = "unavailable"
+    ready = all(value == "ok" for value in checks.values())
+    return {"status": "ready" if ready else "degraded", "checks": checks}
 
