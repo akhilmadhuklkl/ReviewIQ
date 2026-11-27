@@ -2,11 +2,13 @@
 
 ## Services
 
-Start PostgreSQL and Redis from the repository root:
+Start the full local stack from the repository root:
 
 ```bash
 docker compose up -d
 ```
+
+This starts the FastAPI backend on `http://localhost:8000`, PostgreSQL, and Redis.
 
 ## Backend
 
@@ -18,7 +20,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-The health endpoint is `http://localhost:8000/health`.
+The health endpoint is `http://localhost:8000/health`; readiness is checked at `http://localhost:8000/ready`.
 
 ## Frontend
 
