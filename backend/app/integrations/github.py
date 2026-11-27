@@ -4,6 +4,8 @@ import httpx
 
 from ..config import settings
 
+GITHUB_API = "https://api.github.com"
+
 
 def authorization_url(state: str) -> str:
     params = {"client_id": settings.github_app_client_id or settings.github_client_id, "redirect_uri": "http://localhost:8000/auth/github/callback", "scope": "read:user user:email", "state": state}
@@ -20,6 +22,20 @@ async def exchange_code(code: str) -> dict:
 async def get_current_user(access_token: str) -> dict:
     async with httpx.AsyncClient(timeout=30) as client:
         response = await client.get("https://api.github.com/user", headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {access_token}"})
+        response.raise_for_status()
+        return response.json()
+
+
+async def list_repositories(access_token: str, page: int = 1, per_page: int = 30) -> list[dict]:
+    async with httpx.AsyncClient(timeout=30) as client:
+        response = await client.get(f"{GITHUB_API}/user/repos", params={"page": page, "per_page": per_page, "sort": "updated"}, headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {access_token}"})
+        response.raise_for_status()
+        return response.json()
+
+
+async def list_pull_requests(access_token: str, owner: str, repo: str, page: int = 1, per_page: int = 30) -> list[dict]:
+    async with httpx.AsyncClient(timeout=30) as client:
+        response = await client.get(f"{GITHUB_API}/repos/{owner}/{repo}/pulls", params={"state": "open", "page": page, "per_page": per_page, "sort": "updated"}, headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {access_token}"})
         response.raise_for_status()
         return response.json()
 

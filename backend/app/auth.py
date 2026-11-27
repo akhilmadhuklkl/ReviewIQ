@@ -10,6 +10,7 @@ from .integrations.github import authorization_url, exchange_code, get_current_u
 
 router = APIRouter(prefix="/auth/github", tags=["authentication"])
 STATE_COOKIE = "reviewiq_oauth_state"
+GITHUB_TOKEN_COOKIE = "reviewiq_github_token"
 
 
 def sign_state(value: str) -> str:
@@ -46,5 +47,6 @@ async def github_callback(response: Response, code: str | None = None, state: st
         raise HTTPException(status_code=502, detail="GitHub did not return an access token")
     user = await get_current_user(access_token)
     response.delete_cookie(STATE_COOKIE)
+    response.set_cookie(GITHUB_TOKEN_COOKIE, access_token, httponly=True, samesite="lax", secure=False, max_age=3600)
     return {"status": "authorized", "github_login": user.get("login"), "github_user_id": user.get("id"), "token_type": token.get("token_type", "bearer")}
 
