@@ -8,7 +8,7 @@ GITHUB_API = "https://api.github.com"
 
 
 def authorization_url(state: str) -> str:
-    params = {"client_id": settings.github_app_client_id or settings.github_client_id, "redirect_uri": "http://localhost:8000/auth/github/callback", "scope": "read:user user:email", "state": state}
+    params = {"client_id": settings.github_app_client_id or settings.github_client_id, "redirect_uri": f"{settings.api_base_url}/auth/github/callback", "scope": "read:user user:email", "state": state}
     return "https://github.com/login/oauth/authorize?" + urlencode(params)
 
 

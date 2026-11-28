@@ -36,3 +36,5 @@ The dashboard opens at `http://localhost:5173` and checks the backend health end
 
 Copy `.env.example` to `.env`. Add credentials only to `.env`; never commit that file.
 
+If port 8000 is reserved on your machine, set `API_BASE_URL` to an available backend port in `.env`, set `VITE_API_BASE_URL` in `frontend/.env.local`, and use the same backend callback URL in the GitHub OAuth application settings.
+

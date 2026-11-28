@@ -4,6 +4,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_env: str = "development"
     app_secret_key: str = "local-only-change-me"
+    api_base_url: str = "http://localhost:8000"
+    frontend_url: str = "http://localhost:5173"
     database_url: str = "postgresql://reviewiq:reviewiq@localhost:5432/reviewiq"
     redis_url: str = "redis://localhost:6379/0"
     github_client_id: str = ""

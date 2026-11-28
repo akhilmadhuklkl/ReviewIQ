@@ -46,7 +46,7 @@ async def github_callback(response: Response, code: str | None = None, state: st
     if not access_token:
         raise HTTPException(status_code=502, detail="GitHub did not return an access token")
     user = await get_current_user(access_token)
-    redirect = RedirectResponse("http://localhost:5173/?github=connected")
+    redirect = RedirectResponse(f"{settings.frontend_url}/?github=connected")
     redirect.delete_cookie(STATE_COOKIE)
     redirect.set_cookie(GITHUB_TOKEN_COOKIE, access_token, httponly=True, samesite="lax", secure=False, max_age=3600)
     return redirect
