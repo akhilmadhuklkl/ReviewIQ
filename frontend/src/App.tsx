@@ -46,21 +46,25 @@ export default function App() {
   async function selectRepository(value: string) {
     setRepository(value); setPullRequests([]); setPullRequestNumber('')
     if (!value) return
-    const [owner, repo] = value.split('/')
-    const response = await fetch(`${API}/api/v1/github/repositories/${owner}/${repo}/pull-requests`, { credentials: 'include' })
-    if (!response.ok) { setError(`Unable to load pull requests (${response.status})`); return }
-    const data = await response.json() as { items: PullRequest[] }
-    setPullRequests(data.items)
+    try {
+      const [owner, repo] = value.split('/')
+      const response = await fetch(`${API}/api/v1/github/repositories/${owner}/${repo}/pull-requests`, { credentials: 'include' })
+      if (!response.ok) throw new Error(`Unable to load pull requests (${response.status})`)
+      const data = await response.json() as { items: PullRequest[] }
+      setPullRequests(data.items)
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to load pull requests') }
   }
 
   async function loadDiff() {
     if (!repository || !pullRequestNumber) return
-    const [owner, repo] = repository.split('/')
-    setError(''); setStatus('Loading pull request diff…')
-    const response = await fetch(`${API}/api/v1/github/repositories/${owner}/${repo}/pull-requests/${pullRequestNumber}/diff`, { credentials: 'include' })
-    if (!response.ok) { setError(`Unable to load pull request diff (${response.status})`); setStatus('Ready'); return }
-    const data = await response.json() as { diff: string }
-    setDiff(data.diff); setStatus('Ready')
+    try {
+      const [owner, repo] = repository.split('/')
+      setError(''); setStatus('Loading pull request diff…')
+      const response = await fetch(`${API}/api/v1/github/repositories/${owner}/${repo}/pull-requests/${pullRequestNumber}/diff`, { credentials: 'include' })
+      if (!response.ok) throw new Error(`Unable to load pull request diff (${response.status})`)
+      const data = await response.json() as { diff: string }
+      setDiff(data.diff); setStatus('Ready')
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to load pull request diff'); setStatus('Ready') }
   }
 
   async function poll(taskId: string) {
@@ -85,9 +89,9 @@ export default function App() {
     } catch (reason) { setStatus('Failed'); setError(reason instanceof Error ? reason.message : 'Unexpected error') } finally { setBusy(false) }
   }
 
-  return <main className="shell">
-    <header className="hero"><div><p className="eyebrow">ReviewIQ</p><h1>AI-powered code review &amp; risk intelligence</h1><p className="subtitle">Queue a pull request diff and get an actionable review with a transparent risk score.</p></div><div><span className={`status ${busy ? 'status-busy' : ''}`}>{status}</span><span className="backend-status">{backendStatus}</span><button className="header-button" onClick={connectGitHub}>Connect GitHub</button></div></header>
-    <section className="card"><div className="section-head"><div><h2>Start a review</h2><p className="muted">Connect GitHub to choose an authorized repository and open pull request.</p></div><button onClick={loadRepositories} disabled={loadingGitHub}>{loadingGitHub ? 'Loading…' : authenticated ? 'Refresh repositories' : 'Load repositories'}</button></div><form onSubmit={submit}><div className="form-grid"><label>Repository<select required value={repository} onChange={(e) => selectRepository(e.target.value)}><option value="">Select a repository</option>{repositories.map((item) => <option key={item.full_name} value={item.full_name}>{item.full_name}{item.private ? ' (private)' : ''}</option>)}</select></label><label>Pull request #{pullRequests.length > 0 ? <select required value={pullRequestNumber} onChange={(e) => setPullRequestNumber(e.target.value)}><option value="">Select a PR</option>{pullRequests.map((item) => <option key={item.number} value={item.number}>#{item.number} — {item.title}</option>)}</select> : <input required type="number" min="1" value={pullRequestNumber} onChange={(e) => setPullRequestNumber(e.target.value)} placeholder="42" />}</label></div><div className="diff-head"><label>Diff<textarea required value={diff} onChange={(e) => setDiff(e.target.value)} placeholder="Load the selected pull request diff…" rows={12} /></label><button type="button" onClick={loadDiff} disabled={!repository || !pullRequestNumber}>Load PR diff</button></div><button disabled={busy} type="submit">{busy ? 'Reviewing…' : 'Run AI review'}</button></form>{error && <p className="error">{error}</p>}</section>
+  return <main className="shell" aria-busy={busy}>
+    <header className="hero"><div><p className="eyebrow">ReviewIQ</p><h1>AI-powered code review &amp; risk intelligence</h1><p className="subtitle">Queue a pull request diff and get an actionable review with a transparent risk score.</p></div><div><span className={`status ${busy ? 'status-busy' : ''}`} role="status" aria-live="polite">{status}</span><span className="backend-status" role="status">{backendStatus}</span><button type="button" className="header-button" onClick={connectGitHub}>Connect GitHub</button></div></header>
+    <section className="card"><div className="section-head"><div><h2>Start a review</h2><p className="muted">Connect GitHub to choose an authorized repository and open pull request.</p></div><button type="button" onClick={loadRepositories} disabled={loadingGitHub}>{loadingGitHub ? 'Loading…' : authenticated ? 'Refresh repositories' : 'Load repositories'}</button></div><form onSubmit={submit}><div className="form-grid"><label htmlFor="repository">Repository<select id="repository" required value={repository} onChange={(e) => void selectRepository(e.target.value)}><option value="">Select a repository</option>{repositories.map((item) => <option key={item.full_name} value={item.full_name}>{item.full_name}{item.private ? ' (private)' : ''}</option>)}</select></label><label htmlFor="pull-request">Pull request #{pullRequests.length > 0 ? <select id="pull-request" required value={pullRequestNumber} onChange={(e) => setPullRequestNumber(e.target.value)}><option value="">Select a PR</option>{pullRequests.map((item) => <option key={item.number} value={item.number}>#{item.number} — {item.title}</option>)}</select> : <input id="pull-request" required type="number" min="1" value={pullRequestNumber} onChange={(e) => setPullRequestNumber(e.target.value)} placeholder="42" />}</label></div><div className="diff-head"><label htmlFor="diff">Diff<textarea id="diff" required value={diff} onChange={(e) => setDiff(e.target.value)} placeholder="Load the selected pull request diff…" rows={12} /></label><button type="button" onClick={loadDiff} disabled={!repository || !pullRequestNumber}>Load PR diff</button></div><button disabled={busy} type="submit">{busy ? 'Reviewing…' : 'Run AI review'}</button></form>{error && <p className="error" role="alert" aria-live="assertive">{error}</p>}</section>
     {review && <section className="card result"><div className="result-header"><div><p className="eyebrow">Review complete</p><h2>Risk score</h2></div><strong className={review.risk_score >= 50 ? 'risk-high' : 'risk-low'}>{review.risk_score}/100</strong></div><p className="summary">{review.summary}</p><h3>Findings ({review.findings.length})</h3>{review.findings.length === 0 ? <p className="muted">No findings reported.</p> : <div className="findings">{review.findings.map((finding, index) => <article className="finding" key={`${finding.title}-${index}`}><div className="finding-heading"><span className={`severity severity-${finding.severity.toLowerCase()}`}>{finding.severity}</span><h4>{finding.title}</h4></div><p>{finding.description}</p>{finding.file_path && <small>{finding.file_path}</small>}{finding.evidence && <p className="evidence">Evidence: {finding.evidence}</p>}{finding.recommendation && <p className="recommendation">Recommendation: {finding.recommendation}</p>}</article>)}</div>} {(review.specialist_findings?.length || review.static_findings?.length) ? <><h3>Specialist analysis</h3><div className="analysis-grid">{review.specialist_findings?.map((finding, index) => <article className="finding specialist" key={`specialist-${index}`}><div className="finding-heading"><span className="badge">{finding.category}</span><span className={`severity severity-${finding.severity.toLowerCase()}`}>{finding.severity}</span><h4>{finding.title}</h4></div><p>{finding.description}</p><p className="evidence">Evidence: {finding.evidence}</p><p className="recommendation">Recommendation: {finding.recommendation}</p></article>)}{review.static_findings?.map((finding, index) => <article className="finding specialist" key={`static-${index}`}><div className="finding-heading"><span className="badge">static</span><span className={`severity severity-${finding.severity.toLowerCase()}`}>{finding.severity}</span><h4>{finding.title}</h4></div><p>{finding.description}</p><small>{finding.file_path}</small><p className="evidence">Evidence: {finding.evidence}</p></article>)}</div></> : null} {review.verification?.length ? <p className="verification-note">{review.verification.filter((item) => item.verified).length} specialist findings verified.</p> : null}</section>}
   </main>
 }
