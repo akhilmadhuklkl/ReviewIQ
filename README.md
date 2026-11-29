@@ -15,7 +15,7 @@ ReviewIQ is an AI-powered GitHub Pull Request review and risk-intelligence platf
 - Present results in a developer-friendly dashboard.
 - Optionally publish approved review comments to GitHub.
 
-## Planned technology
+## Technology
 
 React, TypeScript, Python, FastAPI, LangGraph, Pydantic, PostgreSQL, Redis/Celery, GitHub App integration, Docker, and GitHub Actions.
 
@@ -25,7 +25,9 @@ The complete project documentation is available in [`docs/`](docs/), including t
 
 ## Project status
 
-This repository currently contains the v0.1 planning baseline. The recommended implementation path is to build the MVP first: GitHub authentication, Pull Request ingestion, one review workflow, structured findings, risk scoring, and a basic dashboard.
+MVP 1.0 is implemented locally with a React/Vite frontend, FastAPI backend, GitHub OAuth, repository and Pull Request loading, asynchronous review jobs, Gemini-backed structured reviews, deterministic risk scoring, and a dashboard.
+
+MVP 2.0 foundations are also in place: specialist agents, orchestration, finding verification, static-analysis adapters, approved GitHub comment publishing, observability metrics, repository context, RBAC foundations, and production hardening checks.
 
 ## MVP acceptance criteria
 
@@ -35,9 +37,9 @@ MVP 1.0 is complete when a user can authenticate with GitHub, select an authoriz
 
 1. Copy `.env.example` to `.env` and fill in local values.
 2. Start PostgreSQL and Redis with `docker compose up -d`.
-3. Build the backend and frontend incrementally according to the roadmap in `docs/14-Implementation-Roadmap.md`.
+3. Start the backend and frontend according to [`docs/17-Local-Setup.md`](docs/17-Local-Setup.md).
 
-The current repository contains planning and setup scaffolding. Application code and credentials are intentionally not included yet.
+Secrets remain local and are intentionally excluded from the repository. See [`docs/production-hardening.md`](docs/production-hardening.md) before deployment.
 
 ## License
 
