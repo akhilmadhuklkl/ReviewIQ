@@ -65,6 +65,32 @@ class Finding(Base):
     recommendation: Mapped[str] = mapped_column(Text)
     confidence: Mapped[float]
     review: Mapped[Review] = relationship(back_populates="findings")
+    verifications: Mapped[list["FindingVerification"]] = relationship(back_populates="finding")
+
+
+class FindingVerification(Base):
+    __tablename__ = "finding_verifications"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    finding_id: Mapped[int] = mapped_column(ForeignKey("findings.id"), index=True)
+    verified: Mapped[bool] = mapped_column(default=False)
+    confidence: Mapped[float]
+    reason: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    finding: Mapped[Finding] = relationship(back_populates="verifications")
+
+
+class ReviewMetric(Base):
+    __tablename__ = "review_metrics"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    review_id: Mapped[int] = mapped_column(ForeignKey("reviews.id"), index=True)
+    correlation_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    latency_ms: Mapped[float]
+    input_tokens: Mapped[int]
+    output_tokens: Mapped[int]
+    estimated_cost_usd: Mapped[float]
+    finding_count: Mapped[int]
+    failure: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
 
 
 class AgentRun(Base):
