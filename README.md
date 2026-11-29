@@ -41,6 +41,10 @@ MVP 1.0 is complete when a user can authenticate with GitHub, select an authoriz
 
 Secrets remain local and are intentionally excluded from the repository. See [`docs/production-hardening.md`](docs/production-hardening.md) before deployment.
 
+## Portfolio demo
+
+To preview the application without GitHub or AI credentials, start the backend and frontend, then open `http://localhost:5173/?demo=1`. The demo path uses a safe local sample review and does not contact external providers.
+
 ## License
 
 To be decided before the first public release.

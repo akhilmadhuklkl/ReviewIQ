@@ -21,6 +21,16 @@ export default function App() {
     window.location.href = `${API}/auth/github/login`
   }
 
+  async function runDemo() {
+    setBusy(true); setError(''); setStatus('Running demo review…'); setReview(null)
+    try {
+      const response = await fetch(`${API}/api/v1/demo/review`, { method: 'POST' })
+      if (!response.ok) throw new Error(`Demo review failed (${response.status})`)
+      const data = await response.json() as StatusResponse & { repository?: string; pull_request_number?: number }
+      setRepository(data.repository ?? 'demo/reviewiq-sample'); setPullRequestNumber(String(data.pull_request_number ?? 42)); setReview(data.result ?? null); setStatus('SUCCESS')
+    } catch (reason) { setStatus('Failed'); setError(reason instanceof Error ? reason.message : 'Demo review failed') } finally { setBusy(false) }
+  }
+
   async function loadRepositories() {
     setLoadingGitHub(true); setError('')
     try {
@@ -41,6 +51,7 @@ export default function App() {
       window.history.replaceState({}, '', window.location.pathname)
       void loadRepositories()
     }
+    if (new URLSearchParams(window.location.search).get('demo') === '1') void runDemo()
   }, [])
 
   async function selectRepository(value: string) {
