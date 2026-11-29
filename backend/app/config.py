@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     llm_fallback_models: str = "gemini-3.5-flash"
     llm_max_input_tokens: int = 12000
     llm_max_output_tokens: int = 2048
+    cache_ttl_seconds: int = 300
+    cache_max_entries: int = 256
     gemini_api_key: str = ""
 
     model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", extra="ignore")
