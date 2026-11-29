@@ -18,7 +18,7 @@ Start the full local stack from the repository root:
 docker compose up -d
 ```
 
-This starts the FastAPI backend on `http://localhost:8000`, PostgreSQL, and Redis. For the current portfolio setup, use backend port `18001` when running the API manually.
+This starts the FastAPI backend on `http://localhost:8000`, PostgreSQL, and Redis. For the current portfolio setup, use backend port `18002` when running the API manually.
 
 ## Backend
 
@@ -27,10 +27,10 @@ cd backend
 python -m venv .venv
 # Windows: .venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
-uvicorn app.main:app --host 127.0.0.1 --port 18001 --reload
+uvicorn app.main:app --host 127.0.0.1 --port 18002 --reload
 ```
 
-The health endpoint is `http://localhost:18001/health`; readiness is checked at `http://localhost:18001/ready`.
+The health endpoint is `http://localhost:18002/health`; readiness is checked at `http://localhost:18002/ready`.
 
 ## Frontend
 
