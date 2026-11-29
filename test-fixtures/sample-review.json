@@ -1,0 +1,5 @@
+{
+  "repository": "example/reviewiq-demo",
+  "pull_request_number": 1,
+  "diff": "diff --git a/example.py b/example.py\n+++ b/example.py\n@@\n+print('demo')"
+}

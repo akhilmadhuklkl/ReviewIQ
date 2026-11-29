@@ -2,6 +2,16 @@
 
 ## Services
 
+From the repository root, the common Windows workflow is:
+
+```powershell
+make setup
+make test
+make seed
+```
+
+The equivalent scripts are in `scripts/`. `reset` removes generated build/test artifacts but preserves Docker volumes and local data.
+
 Start the full local stack from the repository root:
 
 ```bash
