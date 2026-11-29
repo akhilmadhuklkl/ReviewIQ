@@ -1,4 +1,5 @@
 from urllib.parse import urlencode
+import base64
 
 import httpx
 
@@ -52,4 +53,33 @@ async def get_pull_request_files(access_token: str, owner: str, repo: str, numbe
         response = await client.get(f"{GITHUB_API}/repos/{owner}/{repo}/pulls/{number}/files", params={"page": page, "per_page": per_page}, headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {access_token}"})
         response.raise_for_status()
         return response.json()
+
+
+CONTEXT_PATHS = ("AGENTS.md", "CONTRIBUTING.md", ".github/copilot-instructions.md", ".github/review-guidelines.md", "README.md")
+
+
+def decode_repository_file(item: dict, max_chars: int = 12000) -> tuple[str, str] | None:
+    path = item.get("path")
+    encoded = item.get("content")
+    if not path or not encoded:
+        return None
+    try:
+        content = base64.b64decode(encoded).decode("utf-8")
+    except (ValueError, UnicodeDecodeError):
+        return None
+    return path, content[:max_chars]
+
+
+async def get_repository_context_files(access_token: str, owner: str, repo: str, max_chars: int = 12000) -> dict[str, str]:
+    context: dict[str, str] = {}
+    async with httpx.AsyncClient(timeout=30) as client:
+        for path in CONTEXT_PATHS:
+            response = await client.get(f"{GITHUB_API}/repos/{owner}/{repo}/contents/{path}", headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {access_token}"})
+            if response.status_code == 404:
+                continue
+            response.raise_for_status()
+            decoded = decode_repository_file(response.json(), max_chars)
+            if decoded:
+                context[decoded[0]] = decoded[1]
+    return context
 

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Cookie, HTTPException, Query
 
 from .auth import GITHUB_TOKEN_COOKIE
-from .integrations.github import get_pull_request_files, list_pull_requests, list_repositories
+from .integrations.github import get_pull_request_files, get_repository_context_files, list_pull_requests, list_repositories
 
 router = APIRouter(prefix="/api/v1/github", tags=["github"])
 
@@ -29,4 +29,10 @@ async def pull_request_diff(owner: str, repo: str, number: int, token: str | Non
     files = await get_pull_request_files(require_token(token), owner, repo, number)
     patches = [f"diff --git a/{item['filename']} b/{item['filename']}\n{item.get('patch', '')}" for item in files if item.get('patch')]
     return {"repository": f"{owner}/{repo}", "pull_request_number": number, "files": len(files), "diff": "\n\n".join(patches)}
+
+
+@router.get("/repositories/{owner}/{repo}/context")
+async def repository_context(owner: str, repo: str, token: str | None = Cookie(default=None, alias=GITHUB_TOKEN_COOKIE)) -> dict:
+    files = await get_repository_context_files(require_token(token), owner, repo)
+    return {"files": files, "sources": list(files)}
 
