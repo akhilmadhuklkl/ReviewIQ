@@ -30,7 +30,7 @@ pip install -r requirements.txt
 powershell -ExecutionPolicy Bypass -File scripts/start-backend.ps1
 ```
 
-The health endpoint is `http://localhost:18001/health`; readiness is checked at `http://localhost:18001/ready`.
+The health endpoint is `http://localhost:18001/health`; readiness is checked at `http://localhost:18001/ready`. The launcher binds the backend to IPv6 loopback (`::1`) because this Windows environment reserves IPv4 port 18001.
 
 ## Frontend
 
