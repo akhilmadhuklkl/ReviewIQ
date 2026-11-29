@@ -8,7 +8,7 @@ def test_gemini_client_falls_back_to_next_model(monkeypatch) -> None:
     calls: list[str] = []
     client = GeminiClient()
 
-    async def fake_model(prompt: str, model: str) -> str:
+    async def fake_model(prompt: str, model: str, max_output_tokens: int | None = None) -> str:
         calls.append(model)
         if model == "primary":
             raise httpx.HTTPStatusError("not found", request=httpx.Request("POST", "https://example.test"), response=httpx.Response(404))
