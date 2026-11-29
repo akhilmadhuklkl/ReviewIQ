@@ -11,5 +11,11 @@ celery.conf.update(
     timezone="UTC",
     task_acks_late=True,
     task_reject_on_worker_lost=True,
+    worker_prefetch_multiplier=1,
+    task_default_queue="reviews",
+    task_time_limit=900,
+    task_soft_time_limit=840,
+    result_expires=86400,
+    broker_transport_options={"visibility_timeout": 3600},
 )
 
