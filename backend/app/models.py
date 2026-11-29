@@ -91,6 +91,9 @@ class ReviewMetric(Base):
     estimated_cost_usd: Mapped[float]
     finding_count: Mapped[int]
     failure: Mapped[bool] = mapped_column(default=False)
+    repository: Mapped[str | None] = mapped_column(String(255), index=True)
+    organization: Mapped[str | None] = mapped_column(String(255), index=True)
+    model: Mapped[str | None] = mapped_column(String(128), index=True)
     created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
 
 

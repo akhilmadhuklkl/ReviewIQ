@@ -25,3 +25,13 @@ def test_empty_telemetry_summary_is_zeroed() -> None:
     summary = summarize_metrics([])
     assert summary.review_count == 0
     assert summary.average_latency_ms == 0.0
+    assert summary.cost_by_model == {}
+
+
+def test_telemetry_groups_cost_by_dimensions() -> None:
+    first = metric(failure=False, input_tokens=1, output_tokens=1, estimated_cost_usd=0.01, latency_ms=1.0, finding_count=0, repository="acme/demo", organization="acme", model="gemini")
+    second = metric(failure=False, input_tokens=1, output_tokens=1, estimated_cost_usd=0.02, latency_ms=1.0, finding_count=0, repository="acme/demo", organization="other", model="fallback")
+    summary = summarize_metrics([first, second])
+    assert summary.cost_by_repository == {"acme/demo": 0.03}
+    assert summary.cost_by_organization == {"acme": 0.01, "other": 0.02}
+    assert summary.cost_by_model == {"gemini": 0.01, "fallback": 0.02}

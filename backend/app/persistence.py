@@ -11,7 +11,7 @@ def persist_integrated_review(db: Session, review_id: int, result: IntegratedRev
         db.flush()
         db.add(FindingVerification(finding_id=finding.id, verified=True, confidence=item.confidence, reason="Included in integrated review output."))
     metric = result.metrics
-    stored_metric = ReviewMetric(review_id=review_id, correlation_id=metric.correlation_id, latency_ms=metric.latency_ms, input_tokens=metric.input_tokens, output_tokens=metric.output_tokens, estimated_cost_usd=metric.estimated_cost_usd, finding_count=metric.finding_count, failure=metric.failure)
+    stored_metric = ReviewMetric(review_id=review_id, correlation_id=metric.correlation_id, latency_ms=metric.latency_ms, input_tokens=metric.input_tokens, output_tokens=metric.output_tokens, estimated_cost_usd=metric.estimated_cost_usd, finding_count=metric.finding_count, failure=metric.failure, repository=metric.repository, organization=metric.organization, model=metric.model)
     db.add(stored_metric)
     db.commit()
     return stored_metric

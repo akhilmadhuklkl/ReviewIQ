@@ -13,6 +13,9 @@ class ReviewMetrics:
     estimated_cost_usd: float
     finding_count: int
     failure: bool
+    repository: str | None = None
+    organization: str | None = None
+    model: str | None = None
 
 
 class MetricsCollector:
@@ -31,11 +34,14 @@ class MetricsCollector:
         finding_count: int = 0,
         failure: bool = False,
         cost_per_million_tokens: float = 0.0,
+        repository: str | None = None,
+        organization: str | None = None,
+        model: str | None = None,
     ) -> ReviewMetrics:
         input_tokens = max(0, len(input_text) // 4)
         output_tokens = max(0, len(output_text) // 4)
         total_tokens = input_tokens + output_tokens
-        metrics = ReviewMetrics(correlation_id, round((time.perf_counter() - started_at) * 1000, 2), input_tokens, output_tokens, round(total_tokens / 1_000_000 * cost_per_million_tokens, 8), finding_count, failure)
+        metrics = ReviewMetrics(correlation_id, round((time.perf_counter() - started_at) * 1000, 2), input_tokens, output_tokens, round(total_tokens / 1_000_000 * cost_per_million_tokens, 8), finding_count, failure, repository, organization, model)
         self._records.append(metrics)
         return metrics
 
