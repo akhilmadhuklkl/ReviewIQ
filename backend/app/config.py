@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     github_app_id: str = ""
     github_app_client_id: str = ""
     llm_provider: str = "gemini"
-    llm_model: str = "gemini-2.5-flash"
+    llm_model: str = "gemini-3.1-flash-lite"
     gemini_api_key: str = ""
 
     model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", extra="ignore")
