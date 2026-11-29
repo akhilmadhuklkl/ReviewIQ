@@ -8,7 +8,7 @@ type StatusResponse = { status: string; result?: Review & { specialist_findings?
 type Repository = { full_name: string; private: boolean }
 type PullRequest = { number: number; title: string; state: string }
 
-const API = import.meta.env.DEV ? 'http://localhost:18001' : (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000')
+const API = import.meta.env.DEV ? 'http://[::1]:18001' : (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000')
 
 export default function App() {
   const [repository, setRepository] = useState(''), [pullRequestNumber, setPullRequestNumber] = useState(''), [diff, setDiff] = useState('')
