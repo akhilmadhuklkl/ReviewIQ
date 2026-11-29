@@ -40,7 +40,7 @@ npm install
 npm start
 ```
 
-The dashboard opens at `http://localhost:5173` and checks the backend health endpoint.
+The dashboard opens at `http://localhost:5174` and checks the backend health endpoint. The frontend is configured with a strict 5174 port and will report a clear error if another process is using it.
 
 ## Secrets
 
