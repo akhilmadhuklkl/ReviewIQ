@@ -12,7 +12,19 @@ from .telemetry_api import router as telemetry_router
 from .config import settings
 from .db import engine
 
-app = FastAPI(title="ReviewIQ API", version="0.1.0")
+app = FastAPI(
+    title="ReviewIQ API",
+    version="0.1.0",
+    description="AI-powered pull-request review and risk intelligence API. GitHub-backed routes use the HttpOnly authentication cookie.",
+    contact={"name": "ReviewIQ engineering"},
+    license_info={"name": "Private project"},
+    openapi_tags=[
+        {"name": "reviews", "description": "Queue reviews and retrieve task status."},
+        {"name": "github", "description": "Read authorized repositories, pull requests, and diffs."},
+        {"name": "teams", "description": "Create and list organizations."},
+        {"name": "telemetry", "description": "Review usage and cost summaries."},
+    ],
+)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://localhost:5174", "http://localhost:4173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 app.include_router(router)
 app.include_router(auth_router)
