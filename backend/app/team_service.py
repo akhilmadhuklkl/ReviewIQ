@@ -26,3 +26,17 @@ def add_member(db: Session, organization: Organization, actor: Membership, user:
 
 def list_user_organizations(db: Session, user_id: int) -> list[Organization]:
     return list(db.scalars(select(Organization).join(Membership).where(Membership.user_id == user_id)).all())
+
+
+def update_member_role(db: Session, actor: Membership, membership: Membership, role: Role) -> Membership:
+    require_permission(type("MembershipView", (), {"role": Role(actor.role)})(), Permission.MANAGE_TEAM)
+    membership.role = role.value
+    db.commit()
+    db.refresh(membership)
+    return membership
+
+
+def remove_member(db: Session, actor: Membership, membership: Membership) -> None:
+    require_permission(type("MembershipView", (), {"role": Role(actor.role)})(), Permission.MANAGE_TEAM)
+    db.delete(membership)
+    db.commit()
