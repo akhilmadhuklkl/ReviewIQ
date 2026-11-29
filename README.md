@@ -43,7 +43,7 @@ Secrets remain local and are intentionally excluded from the repository. See [`d
 
 ## Portfolio demo
 
-To preview the application without GitHub or AI credentials, start the backend and frontend, then open `http://localhost:5173/?demo=1`. The demo path uses a safe local sample review and does not contact external providers.
+To preview the application without GitHub or AI credentials, start the backend on port `18001` and the frontend on port `5174`, then open `http://localhost:5174/?demo=1`. The demo path uses a safe local sample review and does not contact external providers.
 
 ## License
 
