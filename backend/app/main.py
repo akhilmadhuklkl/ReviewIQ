@@ -7,6 +7,7 @@ from .auth import router as auth_router
 from .github_api import router as github_router
 from .webhooks import router as webhooks_router
 from .review_api import router as review_router
+from .team_api import router as team_router
 from .config import settings
 from .db import engine
 
@@ -17,6 +18,7 @@ app.include_router(auth_router)
 app.include_router(github_router)
 app.include_router(webhooks_router)
 app.include_router(review_router)
+app.include_router(team_router)
 
 
 @app.get("/health")
