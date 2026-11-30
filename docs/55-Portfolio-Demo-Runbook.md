@@ -5,10 +5,11 @@
 From the repository root:
 
 ```powershell
+docker compose up -d postgres redis
 powershell -ExecutionPolicy Bypass -File scripts/start-portfolio.ps1
 ```
 
-The launcher starts the backend on port `18001` and the frontend on port `5174`. It removes stale ReviewIQ processes when they can be identified safely and reports unrelated port conflicts.
+The first command starts the local PostgreSQL and Redis dependencies. The launcher then starts the backend on port `18001`, the Celery review worker, and the frontend on port `5174`. It removes stale ReviewIQ processes when they can be identified safely and reports unrelated port conflicts.
 
 ## Demo mode
 
@@ -36,6 +37,7 @@ The OAuth callback must return to the frontend URL configured in the local `.env
 - If port `18001` is occupied by an unrelated process, stop that process or choose an approved backend port and update the frontend API target consistently.
 - If port `5174` is occupied by an unrelated process, stop it before starting the launcher.
 - If the page says **Backend unavailable**, verify `http://localhost:18001/health` before refreshing the frontend.
+- If a review remains **Queueing**, verify Redis is running with `docker compose ps` and check the worker log at `backend/reviewiq-worker.err.log`.
 - If GitHub redirects to an error page, verify the OAuth callback URL, client ID, and frontend URL agree.
 - Never commit `.env`, OAuth secrets, access tokens, or provider API keys.
 
