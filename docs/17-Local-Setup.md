@@ -22,6 +22,14 @@ This starts the FastAPI backend on `http://localhost:8000`, PostgreSQL, and Redi
 
 ## Backend
 
+For the portfolio workflow, start both services with one command from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/start-portfolio.ps1
+```
+
+The launcher starts the backend and frontend as separate processes and stops with a clear message if either fixed port is already occupied.
+
 ```bash
 cd backend
 python -m venv .venv

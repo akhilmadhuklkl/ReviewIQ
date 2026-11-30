@@ -43,7 +43,7 @@ Secrets remain local and are intentionally excluded from the repository. See [`d
 
 ## Portfolio demo
 
-To preview the application without GitHub or AI credentials, run `powershell -ExecutionPolicy Bypass -File scripts/start-backend.ps1` and `npm start` from `frontend`. The backend is fixed to port `18001`, the frontend is fixed to port `5174`, and the demo opens at `http://localhost:5174/?demo=1`. The demo path uses a safe local sample review and does not contact external providers.
+To preview the application without GitHub or AI credentials, run `powershell -ExecutionPolicy Bypass -File scripts/start-portfolio.ps1`. The backend is fixed to port `18001`, the frontend is fixed to port `5174`, and the demo opens at `http://localhost:5174/?demo=1`. The demo path uses a safe local sample review and does not contact external providers.
 
 ## License
 
