@@ -24,7 +24,12 @@ foreach ($port in @($backendPort, $frontendPort)) {
 $backendError = Join-Path $root 'backend\reviewiq-launcher.err.log'
 $frontendError = Join-Path $root 'frontend\reviewiq-launcher.err.log'
 $workerError = Join-Path $root 'backend\reviewiq-worker.err.log'
-$staleWorkers = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { [string]$_.CommandLine -match $workerCommand }
+$staleWorkers = @()
+try {
+  $staleWorkers = Get-CimInstance Win32_Process -ErrorAction Stop | Where-Object { [string]$_.CommandLine -match $workerCommand }
+} catch {
+  Write-Warning "Could not inspect existing worker command lines; stale-worker cleanup skipped."
+}
 foreach ($worker in $staleWorkers) {
   Stop-Process -Id $worker.ProcessId -Force -ErrorAction SilentlyContinue
 }
