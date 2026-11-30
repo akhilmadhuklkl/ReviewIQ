@@ -23,6 +23,8 @@ React, TypeScript, Python, FastAPI, LangGraph, Pydantic, PostgreSQL, Redis/Celer
 
 The complete project documentation is available in [`docs/`](docs/), including the product requirements, system architecture, agentic AI architecture, AI/LLM specification, API design, security, testing, deployment, roadmap, and repository structure.
 
+The portfolio demo steps and troubleshooting guide are in [`docs/55-Portfolio-Demo-Runbook.md`](docs/55-Portfolio-Demo-Runbook.md).
+
 ## Project status
 
 MVP 1.0 is implemented locally with a React/Vite frontend, FastAPI backend, GitHub OAuth, repository and Pull Request loading, asynchronous review jobs, Gemini-backed structured reviews, deterministic risk scoring, and a dashboard.
