@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     api_base_url: str = "http://localhost:8000"
     frontend_url: str = "http://localhost:5173"
     database_url: str = "postgresql://reviewiq:reviewiq@localhost:5432/reviewiq"
-    redis_url: str = "redis://localhost:6379/0"
+    redis_url: str = "redis://127.0.0.1:6379/0"
     github_client_id: str = ""
     github_client_secret: str = ""
     github_webhook_secret: str = ""
