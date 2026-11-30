@@ -22,7 +22,7 @@ foreach ($port in @($backendPort, $frontendPort)) {
 
 $backendError = Join-Path $root 'backend\reviewiq-launcher.err.log'
 $frontendError = Join-Path $root 'frontend\reviewiq-launcher.err.log'
-$backend = Start-Process -FilePath 'python' -ArgumentList '-m','uvicorn','app.main:app','--host','::1','--port',$backendPort -WorkingDirectory (Join-Path $root 'backend') -RedirectStandardError $backendError -PassThru
+$backend = Start-Process -FilePath 'python' -ArgumentList '-m','uvicorn','app.main:app','--host','127.0.0.1','--port',$backendPort -WorkingDirectory (Join-Path $root 'backend') -RedirectStandardError $backendError -PassThru
 $frontend = Start-Process -FilePath 'npm.cmd' -ArgumentList 'start' -WorkingDirectory (Join-Path $root 'frontend') -RedirectStandardError $frontendError -PassThru
 Start-Sleep -Seconds 3
 

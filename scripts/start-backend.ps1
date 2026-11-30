@@ -6,4 +6,4 @@ if ($listener) {
   throw "Backend port $backendPort is already in use by process $owners. Stop it before starting ReviewIQ."
 }
 Set-Location (Join-Path $PSScriptRoot '..\backend')
-python -m uvicorn app.main:app --host ::1 --port $backendPort
+python -m uvicorn app.main:app --host 127.0.0.1 --port $backendPort
