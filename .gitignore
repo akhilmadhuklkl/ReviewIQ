@@ -10,6 +10,7 @@ dist/
 .angular/
 .idea/
 .vscode/*.log
+*.log
 coverage/
 *.local
 *.sqlite3
