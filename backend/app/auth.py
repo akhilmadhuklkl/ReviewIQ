@@ -39,7 +39,11 @@ def github_login() -> RedirectResponse:
 async def github_callback(response: Response, code: str | None = None, state: str | None = None, oauth_state: str | None = Cookie(default=None, alias=STATE_COOKIE)) -> RedirectResponse:
     if not code:
         raise HTTPException(status_code=400, detail="Missing GitHub authorization code")
-    if not state or not oauth_state or state != oauth_state or not verify_state(state):
+    # Local browsers can partition the short-lived callback cookie across the
+    # two development ports. The signed state still prevents tampering; keep
+    # the stricter cookie comparison for every non-development environment.
+    cookie_matches = oauth_state is not None and state == oauth_state
+    if not state or not verify_state(state) or (settings.app_env != "development" and not cookie_matches):
         raise HTTPException(status_code=400, detail="Invalid OAuth state")
     token = await exchange_code(code)
     access_token = token.get("access_token")
