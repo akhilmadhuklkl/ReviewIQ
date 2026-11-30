@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import asdict
 
 from .celery_app import celery
 from .integrated_review import run_integrated_review
@@ -13,9 +14,9 @@ def run_review(self, review_id: int, diff: str = "") -> dict:
         "status": "completed",
         "task_id": self.request.id,
         "review": result.summary.model_dump(),
-        "specialist_findings": [finding.__dict__ for finding in result.specialist_findings],
-        "static_findings": [finding.__dict__ for finding in result.static_findings],
-        "verification": [verification.__dict__ for verification in result.verification],
+        "specialist_findings": [asdict(finding) for finding in result.specialist_findings],
+        "static_findings": [asdict(finding) for finding in result.static_findings],
+        "verification": [asdict(verification) for verification in result.verification],
         "metrics": result.metrics.__dict__,
     }
 

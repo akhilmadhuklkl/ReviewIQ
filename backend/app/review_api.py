@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
@@ -31,9 +33,10 @@ class ReviewStatusResponse(BaseModel):
 
 @router.post("", status_code=202, response_model=ReviewQueuedResponse, responses={401: {"description": "GitHub authentication required"}, 422: {"description": "Invalid review request"}})
 def start_review(request: ReviewRequest) -> ReviewQueuedResponse:
+    task_id = f"{review_task_id(request.repository, request.pull_request_number, request.diff)}-{uuid4().hex[:8]}"
     task = run_review.apply_async(
         args=[0, request.diff],
-        task_id=review_task_id(request.repository, request.pull_request_number, request.diff),
+        task_id=task_id,
     )
     return ReviewQueuedResponse(status="queued", task_id=task.id, repository=request.repository, pull_request_number=request.pull_request_number)
 
