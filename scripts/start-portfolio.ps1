@@ -6,8 +6,17 @@ $frontendPort = 5174
 foreach ($port in @($backendPort, $frontendPort)) {
   $listener = Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinue
   if ($listener) {
-    $owners = ($listener | Select-Object -ExpandProperty OwningProcess -Unique) -join ', '
-    throw "Port $port is already in use by process $owners. Stop the stale service before starting ReviewIQ."
+    $ownerIds = $listener | Select-Object -ExpandProperty OwningProcess -Unique
+    foreach ($ownerId in $ownerIds) {
+      $process = Get-CimInstance Win32_Process -Filter "ProcessId = $ownerId" -ErrorAction SilentlyContinue
+      $commandLine = [string]$process.CommandLine
+      $isReviewIq = ($port -eq $backendPort -and $commandLine -match 'uvicorn.*app\.main:app') -or ($port -eq $frontendPort -and $commandLine -match 'vite.*5174')
+      if ($isReviewIq) {
+        Stop-Process -Id $ownerId -Force -ErrorAction SilentlyContinue
+      } else {
+        throw "Port $port is already in use by unrelated process $ownerId. Stop it before starting ReviewIQ."
+      }
+    }
   }
 }
 
